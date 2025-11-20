@@ -3,6 +3,7 @@ import json
 import socket
 from copy import copy
 from typing import Any, Literal
+from typing_extensions import Required, TypedDict
 
 import httpx
 from openai import (
@@ -76,6 +77,20 @@ from ._chat_message import (
 from ._model_output import ModelOutput, ModelUsage, StopReason, as_stop_reason
 
 
+class VideoURL(TypedDict, total=False):
+    url: Required[str]
+    """
+    Either a URL of the video or a data URL with base64 encoded video data.
+    """
+
+
+class ChatCompletionContentPartVideoParam(TypedDict, total=False):
+    video_url: Required[VideoURL]
+
+    type: Required[Literal["video_url"]]
+    """The type of the content part."""
+
+
 class OpenAIResponseError(OpenAIError):
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -144,8 +159,9 @@ async def openai_chat_completion_part(
             file=FileFile(file_data=document_data_uri, filename=content.filename),
         )
     else:
-        raise RuntimeError(
-            "Video content is not currently supported by Open AI chat models."
+        return ChatCompletionContentPartVideoParam(
+            type="video_url",
+            video_url=dict(url=content.video),
         )
 
 

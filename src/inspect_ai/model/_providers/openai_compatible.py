@@ -202,10 +202,10 @@ class OpenAICompatibleAPI(ModelAPI):
             have_tools = (len(tools) > 0) and not self.emulate_tools
             request = dict(
                 messages=await messages_to_openai(input),
-                tools=openai_chat_tools(tools) if have_tools else NOT_GIVEN,
+                tools=openai_chat_tools(tools) if have_tools else None,
                 tool_choice=openai_chat_tool_choice(tool_choice)
                 if have_tools
-                else NOT_GIVEN,
+                else None,
                 extra_headers={HttpxHooks.REQUEST_ID_HEADER: request_id},
                 **completion_params,
             )
